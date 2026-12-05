@@ -1,6 +1,6 @@
 {
   "name": "dsh-token-tally",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Token 台账 — DeepSeek Harness (DSH) 用量与费用看板插件：六页签消耗视图、缓存命中趋势、日/周/累计活动、模型/供应商/项目多维排行、会话明细与模型对比，本地聚合 Token 和预估费用，零第三方运行时依赖。/ Token & cost dashboard for DeepSeek Harness: six usage views, cache-hit trends, daily/weekly/cumulative activity, model/provider/project rankings, per-session details and model comparison — aggregated locally, zero third-party runtime deps.",
   "keywords": [
     "dsh",
@@ -50,6 +50,7 @@
     "cordis.patch.yml",
     "icon.svg",
     "README.md",
+    "CONTRIBUTING.md",
     "INSTALL.md",
     "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md"

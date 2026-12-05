@@ -2,6 +2,12 @@
 
 本项目的所有重要变更将记录在此文件中。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## [0.2.1] - 2026-12-05
+
+### Docs
+
+- Added Bug and Feature issue forms, a contribution guide, README feedback badges and a Discussions entry point so users can report problems with structured context.
+
 ## [0.2.0] - 2026-11-25
 
 ### 修复

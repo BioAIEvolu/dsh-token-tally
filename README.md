@@ -13,6 +13,8 @@
 [![Awesome DSH Plugin](https://awesome-dsh-plugin.com/badge.svg)](https://awesome-dsh-plugin.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5-blue)](https://github.com/deepseek-ai/deepseek-harness)
+[![Issues](https://img.shields.io/github/issues/BioAIEvolu/dsh-token-tally?style=flat-square)](https://github.com/BioAIEvolu/dsh-token-tally/issues)
+[![Discussions](https://img.shields.io/github/discussions/BioAIEvolu/dsh-token-tally?style=flat-square)](https://github.com/BioAIEvolu/dsh-token-tally/discussions)
 
 如果这个项目帮到了你，请考虑 ⭐ **Star** 支持一下，让更多人发现它！
 
@@ -134,6 +136,13 @@ dsh web   # 重启生效
 - **[dsh-profile-stats](https://github.com/Lovenndme/dsh-profile-stats)（MIT）**：活跃卡片、日/周/累计活动、供应商与项目拆分的显示参考；
 - **[dsh-token-total](https://github.com/GaoHu1997/dsh-token-total)（MIT）**：会话用量、缓存命中趋势、输入/输出/缓存汇总卡的显示参考；
 - 本次整合未复制上述项目的源码文件；版权与参考边界见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)；
+
+## 💬 反馈与讨论
+
+- **Bug 与功能建议**：[GitHub Issues](https://github.com/BioAIEvolu/dsh-token-tally/issues/new/choose)（已提供 Bug / Feature 模板）
+- **使用问题与讨论**：[Discussions](https://github.com/BioAIEvolu/dsh-token-tally/discussions)
+- **贡献指南**：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 提交日志或截图前请删除 token、密钥、个人路径和私人会话数据。
 
 ## 🛠 开发
 
