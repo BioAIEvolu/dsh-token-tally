@@ -354,6 +354,32 @@ test('calendarHeatmap：相邻月标签保持间距，不在年界处叠字', ()
   }
 });
 
+test('stackedBars：色块自下而上按色温排列（紫→蓝→青→绿→黄→橙→红）', () => {
+  // 与 charts.js 的 PALETTE 同一条契约：槽位顺序即色温顺序，c1 最冷（底部）→ c12 最暖（顶部）。
+  const ramp = Array.from({ length: 12 }, (_, i) => 'c' + (i + 1));
+  const rankOf = (fill) => {
+    const slot = 'c' + fill.match(/--mca-c(\d+)/)[1];
+    return ramp.indexOf(slot);
+  };
+  const cells = Array.from({ length: 12 }, (_, i) => ({
+    provider: 'p', model: 'warmth-' + i, count: 1, tokens: 1000 - i * 30, cost: 1, priced: true, currency: 'CNY',
+  }));
+  const svg = stackedBars([{ start: now - 3600, cells }], { metric: 'tokens' });
+  const group = svg.split('<g class="mca-anim-bar')[1].split('</g>')[0];
+  const fills = [...group.matchAll(/style="fill:(var\(--mca-c\d+\))"/g)].map((m) => m[1]);
+  assert.equal(fills.length, 12, '十二段全部绘制');
+  // DOM 顺序即自下而上：第一段落在基线
+  assert.deepEqual(fills.map(rankOf), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], '自下而上严格按色温递增');
+});
+
+test('stackedBars：重新排序不改配色归属，同模型颜色与数据顺序无关', () => {
+  const mk = (model, tokens) => ({ provider: 'p', model, count: 1, tokens, cost: 1, priced: true, currency: 'CNY' });
+  const forward = stackedBars([{ start: now - 3600, cells: [mk('a-model', 300), mk('b-model', 200)] }], { metric: 'tokens' });
+  const reversed = stackedBars([{ start: now - 3600, cells: [mk('b-model', 200), mk('a-model', 300)] }], { metric: 'tokens' });
+  assert.equal(legendOf(forward, false).get('a-model'), legendOf(reversed, false).get('a-model'));
+  assert.equal(legendOf(forward, false).get('b-model'), legendOf(reversed, false).get('b-model'));
+});
+
 test('alignWeekStart：周一为界', () => {
   const tz = 0;
   // 1794000000 对应的周起点应是周一 00:00 UTC

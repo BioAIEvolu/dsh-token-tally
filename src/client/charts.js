@@ -1,13 +1,18 @@
 // 手写 SVG 图表（纯字符串构建，无第三方依赖；tooltips 用原生 <title>）
 import { esc, fmtTokens, fmtCost, fmtInt, fmtDay, fmtFullDay, fmtMs, fmtSpeed, fmtPct, displayModelName } from './format.js';
 
-// 配色对齐 dsh-context：Tailwind 500 分类色（蓝/青/琥珀/绿/红/紫/粉/紫罗兰/靛/橙）+ 两个中性色。
-// 通过 CSS 变量注入（与 dsh-context 的 var(--color-*) 用法一致），深浅主题都稳定。
+// 配色参考 new-api 数据看板的明亮分类色：高饱和、色相均匀分开，深/浅底色下都清晰。
+// 数组顺序即色温顺序（紫 → 红），堆叠柱自下而上按此顺序排列，天然形成冷暖坡道。
 const PALETTE = [
   'var(--mca-c1)', 'var(--mca-c2)', 'var(--mca-c3)', 'var(--mca-c4)', 'var(--mca-c5)', 'var(--mca-c6)',
   'var(--mca-c7)', 'var(--mca-c8)', 'var(--mca-c9)', 'var(--mca-c10)', 'var(--mca-c11)', 'var(--mca-c12)',
 ];
-const NEUTRAL_COLOR = 'var(--mca-c11)';
+// 「其他 N 个模型」用中性灰，不参与冷暖坡道，画在最上层。
+const NEUTRAL_COLOR = 'var(--mca-neutral)';
+
+// 色温排序：PALETTE 数组本身就是「紫(冷) → 红(暖)」的顺序，因此槽位下标就是色温排名；
+// 中性色（「其他 N 个模型」）不参与坡道，排在最上层。
+const RAMP_NEUTRAL_RANK = PALETTE.length;
 const W = 920; const H = 260;
 const M = { l: 60, r: 10, t: 26, b: 30 };
 
@@ -34,10 +39,11 @@ function modelHash(key) {
   return h;
 }
 
- /** 为一组模型构造取色器：同图内互不重复，跨图（同一批模型）保持一致。
- * 只在前 10 个系列色槽里分配，c11/c12 保留给「其他」等中性用途。 */
-const SERIES_SLOTS = 10;
-function makeColorizer(keys) {
+ /** 为一组模型构造取色方案：同图内互不重复，跨图（同一批模型）保持一致。
+ * 只在前 10 个系列色槽里分配，c11/c12 保留给「其他」等中性用途。
+ * 除颜色外还提供色温排名 rank()，供堆叠柱按「紫→红」自下而上排序。 */
+const SERIES_SLOTS = PALETTE.length;
+function makeColorPlan(keys) {
   const slots = new Map();
   const used = new Set();
   const names = [...new Set(keys)].sort();
@@ -50,12 +56,20 @@ function makeColorizer(keys) {
     used.add(slot);
     slots.set(name, slot);
   }
-  return (key) => {
+  const slotOf = (key) => {
     const slot = slots.get(key);
-    if (slot !== undefined) return PALETTE[slot];
-    return modelColor(((modelHash(key) % SERIES_SLOTS) + SERIES_SLOTS) % SERIES_SLOTS);
+    if (slot !== undefined) return slot;
+    return ((modelHash(key) % SERIES_SLOTS) + SERIES_SLOTS) % SERIES_SLOTS;
+  };
+  return {
+    slotOf,
+    color: (key) => PALETTE[slotOf(key)],
+    // 色温排名：0 = 最冷（紫，画在最底层），数值越大越暖；中性色排最后（最上层）。
+    rank: (key) => slotOf(key),
   };
 }
+
+function makeColorizer(keys) { return makeColorPlan(keys).color; }
 
 function modelColorKey(key) {
   return modelColor(((modelHash(key) % PALETTE.length) + PALETTE.length) % PALETTE.length);
@@ -158,7 +172,8 @@ export function stackedBars(stacks, opts = {}) {
   for (const b of stacks) for (const c of b.cells) totalsByModel.set(c.model, (totalsByModel.get(c.model) || 0) + cellValue(c, metric));
   const rankedModels = [...modelNames].sort((a, b) => (totalsByModel.get(b) || 0) - (totalsByModel.get(a) || 0));
   // 颜色只按进入图例的模型分配（柱体中未入图例的长尾模型回退到哈希色）
-  const color = makeColorizer(rankedModels.slice(0, LEGEND_MAX));
+  const plan = makeColorPlan(rankedModels.slice(0, LEGEND_MAX));
+  const color = plan.color;
   const legend = buildLegend(rankedModels.map((m) => [modelLabel(m), color(m)]));
   const chartTop = M.t + legend.rows * LEGEND_ROW_H + 6;
   const plotW = W - M.l - M.r; const plotH = H - chartTop - M.b;
@@ -179,7 +194,10 @@ export function stackedBars(stacks, opts = {}) {
     const x = originX + (bi + 0.5) * slot - barW / 2;
     let y = chartTop + plotH;
     let segs = '';
-    for (const c of b.cells) {
+    // 段序按色温排列（紫在最底、红在上）：第一个绘制的段落在基线，即柱子最底部。
+    // 颜色仍由模型名决定（跨图一致），这里只调整堆叠次序，不改配色归属。
+    const ordered = [...b.cells].sort((c1, c2) => plan.rank(c1.model) - plan.rank(c2.model) || val(c2) - val(c1));
+    for (const c of ordered) {
       const v = val(c);
       const hgt = percentMode ? (total > 0 ? (v / total) * plotH : 0) : (v / yMax) * plotH;
       if (hgt <= 0) continue;
